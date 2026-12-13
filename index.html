@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inglés con Yuli</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#b53a7c">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* una columna: cabecera con logo, pestañas, una pantalla a la vez */
+:root{--bg:#fbf7f2;--card:#fff;--fg:#17264d;--soft:#5d6686;--navy:#0f2f6b;--pink:#b53a7c;--lila:#7a55a8;--line:#e8d6e4;--on:#fff;--ok:#1d7a4c;--bad:#b3293a;--tint:#f6e9f2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121528;--card:#1b1f38;--fg:#eef0fb;--soft:#aab0d0;--navy:#a9c1ff;--pink:#ee86bd;--lila:#c0a0ea;--line:#363a5e;--on:#17122a;--ok:#6fd6a2;--bad:#ff8d99;--tint:#2b2447;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121528;--card:#1b1f38;--fg:#eef0fb;--soft:#aab0d0;--navy:#a9c1ff;--pink:#ee86bd;--lila:#c0a0ea;--line:#363a5e;--on:#17122a;--ok:#6fd6a2;--bad:#ff8d99;--tint:#2b2447;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+input{width:100%;font:inherit;background:var(--bg);color:var(--fg);border:2px solid var(--line);border-radius:12px;padding:10px}a{color:var(--pink)}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 Nunito,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 40px}
+main{max-width:640px;margin:0 auto;display:grid;gap:16px}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;color:var(--navy);margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:1.5rem}h2{font-size:1.35rem}h3{font-size:1.08rem}p{margin:0}
+header{display:flex;gap:14px;align-items:center}header img{width:76px;height:76px;border-radius:50%;flex:none}
+.soft{color:var(--soft);font-size:.92rem}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+button{font:700 .95rem Nunito,sans-serif;border:2px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:8px 16px;cursor:pointer}
+button.main{background:var(--pink);border-color:var(--pink);color:var(--on)}
+button[aria-current="true"]{border-color:var(--navy);background:var(--tint)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--lila);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:12px;min-width:0}
+.opt{text-align:left;border-radius:12px}
+.opt.ok{border-color:var(--ok);color:var(--ok)}.opt.bad{border-color:var(--bad);color:var(--bad)}
+.code{font-family:"JetBrains Mono",monospace;font-size:.78rem;color:var(--lila)}
+progress{width:100%;accent-color:var(--pink)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chat{display:grid;gap:8px;max-height:55vh;overflow-y:auto}
+.msg{padding:10px 14px;border-radius:16px;max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.yuli{background:var(--tint);justify-self:start}.msg.me{border:2px solid var(--line);justify-self:end}
+textarea{width:100%;min-height:76px;font:inherit;background:var(--bg);color:var(--fg);border:2px solid var(--line);border-radius:12px;padding:10px}
+.ladder{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}
+.ladder span{border:2px solid var(--line);border-radius:10px;padding:6px 0;font-weight:700}
+.ladder span.now{background:var(--navy);border-color:var(--navy);color:var(--bg)}
+dl{margin:0;display:grid;gap:8px}dt{font-weight:700}dd{margin:0;color:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+<header><img src="icon-192.png" alt="Logo de Inglés con Yuli"><div><h1>Inglés con Yuli</h1><p class="soft">Learn · Practice · Grow</p></div></header>
+<nav id="nav"></nav>
+<p id="note" class="soft" role="status"></p>
+<div id="view" class="card">Cargando tu progreso…</div>
+</main>
+<script>
+const LEVELS=["A1","A2","B1","B2","C1"];
+// [nivel, pregunta, correcta, distractores...]
+const TEST=[
+["A2","She ___ in Bogotá since 2020.","has lived","lives","is living","live"],
+["A2","I ___ to the movies yesterday.","went","go","have gone","was go"],
+["A2","This laptop is ___ than mine.","faster","more fast","fastest","the faster"],
+["A2","There isn't ___ coffee left.","any","some","many","a"],
+["A2","In programming, a “bug” is…","an error in the code","a new feature","a backup copy","a password"],
+["B1","If it rains tomorrow, we ___ at home.","will stay","stayed","would stay","stay would"],
+["B1","The report ___ by the team last week.","was written","wrote","has written","was writing"],
+["B1","I'm looking forward to ___ from you.","hearing","hear","heard","be hearing"],
+["B1","He asked me where ___.","I worked","did I work","do I work","worked I"],
+["B1","“This function returns null if the user is not found.” What happens with an unknown user?","You get null","The app always crashes","A new user is created","You get an empty list"],
+["B2","If I ___ about the bug, I would have fixed it.","had known","knew","would know","have known"],
+["B2","By next Friday, we ___ the migration.","will have finished","will finish to","are finishing","have finished"],
+["B2","You ___ have deployed on Friday; now production is down.","shouldn't","mustn't to","couldn't","wouldn't to"],
+["B2","We had to ___ the meeting because the client was sick.","put off","put out","put up","put on"],
+["B2","“This method is deprecated.” It means you should…","avoid it in new code","use it more often","delete the whole project","run it only once"],
+["C1","Not only ___ the code, but she also documented it.","did she refactor","she refactored","she did refactor","refactored she"],
+["C1","Had the tests been run, the error ___ caught.","would have been","will be","had been","was"],
+["C1","The new design is, ___ all accounts, a success.","by","in","from","at"],
+["C1","I'd rather you ___ push directly to main.","didn't","don't","won't","not to"],
+["C1","“The fix is a stopgap.” This means the fix is…","temporary","permanent","very expensive","impossible to apply"]];
+const TOPICS={
+A1:[["Presentarte y hablar de tu rutina",0],["Palabras básicas de programación: variable, loop, error",1],["Pedir comida y precios",0],["Leer mensajes de error simples",1]],
+A2:[["Contar lo que hiciste ayer (past simple)",0],["Explicar qué es una clase y un objeto en Java",1],["Planes y futuro",0],["Describir un bug que encontraste",1],["Comparar cosas (comparatives)",0],["Comandos de Git: commit, push, pull",1]],
+B1:[["Experiencias de vida (present perfect)",0],["Explicar herencia en programación",1],["Condicionales: if y first conditional",0],["Dar el reporte en un daily standup",1],["Dar tu opinión y no estar de acuerdo",0],["Leer documentación técnica",1],["Voz pasiva",0],["Explicar polimorfismo con un ejemplo",1]],
+B2:[["Hipótesis y arrepentimientos (third conditional)",0],["Hacer y recibir code review",1],["Phrasal verbs del trabajo",0],["Entrevista técnica: cuenta un proyecto",1],["Negociar fechas con diplomacia",0],["Explicar una API REST",1],["Reported speech en reuniones",0],["Depurar un problema en equipo",1]],
+C1:[["Inversión y énfasis",0],["Defender una decisión de arquitectura",1],["Expresiones idiomáticas",0],["Presentar una demo a un cliente",1],["Escribir y debatir con matices",0],["Hablar de seguridad y rendimiento",1]]};
+let S={level:null,scores:null,done:[],lesson:null,topic:null,chat:[],months:12};
+let sample=null,dict=null,tab="inicio",qi=0,ans=[],order=[],busy=false;
+const $=id=>document.getElementById(id), view=$("view");
+function el(tag,text,props){const e=document.createElement(tag);if(text!=null)e.textContent=text;Object.assign(e,props||{});return e}
+function btn(text,fn,cls){return el("button",text,{type:"button",onclick:fn,className:cls||""})}
+function row(...c){const r=el("div",null,{className:"row"});r.append(...c);return r}
+function show(...c){view.replaceChildren(...c)}
+function note(t){$("note").textContent=t||""}
+function save(){try{localStorage.setItem("yuli",JSON.stringify(S))}catch(e){note("No pude guardar tu avance en este celular.")}}
+function why(e){return {key:"La clave no funcionó. Revísala en Ajustes.",limit:"Llegaste al límite gratuito. Espera un minuto; si sigue, vuelve mañana.",net:"No hay conexión a internet.",model:"No encontré un modelo disponible. Dile a Claude que actualice la app."}[e&&e.code]||"No pude conectar con Yuli. Intenta de nuevo."}
+const NOAI="Primero pega tu clave gratuita en Ajustes.";
+// La clave vive solo en este celular, nunca en los archivos publicados.
+const MODELS=["gemini-flash-latest","gemini-3.5-flash","gemini-3.1-flash-lite","gemini-2.5-flash"];
+const getKey=()=>{try{return localStorage.getItem("yuli-key")||""}catch(e){return ""}};
+async function gemini(input,json){
+  const turns=typeof input==="string"?[{role:"user",content:input}]:input;
+  const contents=[];
+  for(const t of turns){const role=t.role==="assistant"?"model":"user",last=contents[contents.length-1];
+    if(last&&last.role===role)last.parts.push({text:t.content});else contents.push({role,parts:[{text:t.content}]})}
+  let code="model";
+  for(const m of MODELS){
+    let r;
+    try{r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":getKey()},body:JSON.stringify({contents,...(json?{generationConfig:{responseMimeType:"application/json"}}:{})})})}catch(e){throw {code:"net"}}
+    if(r.ok){const d=await r.json();const text=(d.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||"").join("").trim();if(!text)throw {code:"empty"};return text}
+    if(r.status===400||r.status===401||r.status===403)throw {code:"key"};
+    if(r.status===429)code="limit";else if(r.status>=500)code="server";else if(r.status!==404)throw {code:"other"};
+  }
+  throw {code}
+}
+const ai=async(input,o)=>{const text=await gemini(input);o?.onText?.({text});return {text}};
+ai.json=async p=>JSON.parse(await gemini(p,true));
+function ajustes(){
+  const i=el("input",null,{id:"key",type:"password",value:getKey(),placeholder:"Pega aquí tu clave",autocomplete:"off"});i.setAttribute("aria-label","Clave de Gemini");
+  const link=el("a","Crear mi clave gratis en Google AI Studio",{href:"https://aistudio.google.com/apikey",target:"_blank",rel:"noopener"});
+  const keep=v=>{try{v?localStorage.setItem("yuli-key",v):localStorage.removeItem("yuli-key")}catch(e){return note("Este navegador no deja guardar la clave.")}sample=v?ai:null;i.value=v;note(v?"Clave guardada. Ya puedes ir a Lección.":"Clave borrada.")};
+  show(el("h2","Ajustes"),el("p","Para las lecciones y la conversación necesitas una clave gratuita de la API de Gemini (Google). Debes ser mayor de 18 años."),link,i,row(btn("Guardar",()=>keep(i.value.trim()),"main"),btn("Borrar clave",()=>keep(""))),el("p","No compartas tu clave. En el plan gratuito, Google puede usar y revisar lo que escribes: no pongas datos personales ni contraseñas.",{className:"soft"}))}
+function nav(){$("nav").replaceChildren(...[["inicio","Inicio"],["examen","Examen"],["leccion","Lección"],["charla","Conversar"],["ajustes","Ajustes"]].map(([k,t])=>{const b=btn(t,()=>go(k));b.setAttribute("aria-current",k===tab);return b}))}
+function go(k){if(k!=="charla")stopVoice();tab=k;note("");nav();({inicio,examen,leccion,charla,ajustes})[k]()}
+function ladder(){const d=el("div",null,{className:"ladder"});LEVELS.forEach(l=>d.append(el("span",l,{className:l===S.level?"now":""})));return d}
+function inicio(){
+  if(!S.level)return show(el("h2","Hi! Empecemos por saber tu nivel"),el("p","Son 20 preguntas, unos 10 minutos. Van de fáciles a difíciles e incluyen algo de programación. Si no sabes una, toca “No sé”: así el resultado es más real."),ladder(),row(btn("Hacer el examen",()=>go("examen"),"main")));
+  const total=TOPICS[S.level].length, n=TOPICS[S.level].filter(t=>S.done.includes(t[0])).length;
+  const p=el("progress",null,{max:total,value:n});
+  const pace=S.months===6?"Plan de 6 meses: 5 días por semana, 60 a 90 minutos (lección, charla, y escuchar series o videos en inglés).":"Plan de 12 meses: 5 días por semana, 30 a 45 minutos (lección y charla, más algo de escucha).";
+  const m6=btn("6 meses",()=>{S.months=6;save();inicio()}),m12=btn("1 año",()=>{S.months=12;save();inicio()});m6.setAttribute("aria-current",S.months===6);m12.setAttribute("aria-current",S.months===12);
+  const next=LEVELS[LEVELS.indexOf(S.level)+1];
+  const parts=[el("h2","Tu nivel estimado: "+S.level),ladder(),el("p",next?"Tu siguiente meta es "+next+".":"Ahora toca pulir fluidez y matices."),row(m6,m12),el("p",pace),el("p",n+" de "+total+" lecciones de "+S.level+" completadas",{className:"soft"}),p,row(btn("Ir a mi lección",()=>go("leccion"),"main"))];
+  if(next&&n===total)parts.push(el("p","Terminaste los temas de este nivel. Repite el examen para ver si ya subiste."),row(btn("Repetir examen",()=>{qi=0;ans=[];go("examen")})));
+  show(...parts)}
+function examen(){
+  if(qi>=TEST.length)return result();
+  if(qi===0&&S.level&&!ans.length)return show(el("h2","Ya tienes nivel "+S.level),el("p","Puedes repetir el examen cuando quieras medir tu avance."),row(btn("Repetir examen",()=>{S.level=null;examen()},"main")));
+  const [lv,q,...o]=TEST[qi];
+  if(!order[qi])order[qi]=o.map((t,i)=>[Math.random(),t]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  const pick=v=>{ans[qi]=v;qi++;examen()};
+  show(el("p","Pregunta "+(qi+1)+" de "+TEST.length,{className:"code"}),el("progress",null,{max:TEST.length,value:qi}),el("h3",q),...order[qi].map(t=>btn(t,()=>pick(t===o[0]),"opt")),row(btn("No sé",()=>pick(false))))}
+function result(){
+  const sc={};TEST.forEach((t,i)=>sc[t[0]]=(sc[t[0]]||0)+(ans[i]?1:0));
+  let level="A1";for(const l of ["A2","B1","B2","C1"]){if(sc[l]>=3)level=l;else break}
+  S.level=level;S.scores=sc;S.lesson=null;S.chat=[];qi=0;ans=[];order=[];save();
+  show(el("h2","Tu nivel estimado es "+level),ladder(),...Object.entries(sc).map(([l,n])=>el("p","Preguntas de "+l+": "+n+" de 5")),el("p","Este examen mide gramática, vocabulario y algo de lectura, no tu habla ni tu escucha. La conversación te mostrará cómo vas en eso.",{className:"soft"}),row(btn("Ver mi plan",()=>go("inicio"),"main")))}
+function need(){if(S.level)return false;show(el("h2","Primero el examen"),el("p","Así la lección sale a tu medida."),row(btn("Hacer el examen",()=>go("examen"),"main")));return true}
+function leccion(){
+  if(need())return;
+  if(busy)return show(el("p","Yuli está preparando tu lección… puede tardar hasta un minuto."));
+  if(S.lesson)return renderLesson();
+  show(el("h2","Elige tu lección de "+S.level),...TOPICS[S.level].map(([t,code])=>btn((S.done.includes(t)?"✓ ":"")+t+(code?"  </>":""),()=>make(t),"opt")))}
+async function make(topic){
+  if(!sample)return note(NOAI);
+  busy=true;note("");leccion();
+  try{
+    const L=await sample.json(`You are Yuli, a warm English teacher for a Spanish speaker from Colombia who studies programming (Java, beginner). CEFR level: ${S.level}; make it slightly challenging, not basic. Create a lesson about: "${topic}".
+Reply with only JSON: {"title":"in English","explanation":"in Spanish, 80-140 words, plain text","vocab":[{"en":"","es":""}] (6 items),"examples":["English sentence"] (4, at least one about programming),"quiz":[{"q":"question in English","options":["","",""],"answer":0}] (3 items, answer = index of the only correct option)}`);
+    if(!L||!Array.isArray(L.vocab)||!Array.isArray(L.examples)||!Array.isArray(L.quiz))throw {};
+    S.lesson=L;S.topic=topic;S.chat=[];save();busy=false;if(tab==="leccion")leccion();
+  }catch(e){busy=false;if(tab==="leccion"){leccion();note(why(e))}}}
+function say(t,done){if(!window.speechSynthesis)return note("Este navegador no puede leer en voz alta.");speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-GB";u.rate=.9;if(done){u.onend=done;u.onerror=done}speechSynthesis.speak(u)}
+function renderLesson(){
+  const L=S.lesson, dl=el("dl");L.vocab.forEach(v=>dl.append(el("dt",v.en),el("dd",v.es)));
+  const parts=[el("h2",L.title),el("p",L.explanation),el("h3","Vocabulario"),dl,el("h3","Ejemplos")];
+  L.examples.forEach(x=>parts.push(el("p",x),row(btn("Escuchar",()=>say(x)))));
+  parts.push(el("h3","Practica"));
+  L.quiz.forEach(q=>{parts.push(el("p",q.q));const bs=q.options.map((o,i)=>btn(o,()=>{bs.forEach((b,j)=>{b.disabled=true;if(j===q.answer)b.classList.add("ok")});if(i!==q.answer)bs[i].classList.add("bad")},"opt"));parts.push(...bs)});
+  parts.push(row(btn("Ahora hablemos",()=>{if(!S.done.includes(S.topic))S.done.push(S.topic);save();go("charla")},"main"),btn("Otro tema",()=>{S.lesson=null;S.topic=null;S.chat=[];save();leccion()})));
+  show(...parts)}
+let draft="",voice=false;
+function speakable(t){return t.split("\n").filter(l=>!l.includes("Corrección")).join(" ").replace(/\p{Extended_Pictographic}/gu,"")}
+function stopVoice(){voice=false;window.speechSynthesis?.cancel();if(dict&&dict.active())dict.stop()}
+function listen(){
+  if(!voice||tab!=="charla")return;
+  note("Te escucho…");
+  dict.start({language:"en-US",onEnd:()=>{
+    if(!voice)return;
+    const send=$("send");
+    if(draft.trim()&&send){note("Pensando…");send.click()}
+    else{stopVoice();charla();note("No te escuché. Toca “Modo voz” para seguir.")}
+  }}).catch(()=>{stopVoice();charla();note("No pude usar el micrófono. Revisa el permiso.")})}
+function charla(){
+  if(need())return;
+  const box=el("div",null,{className:"chat"});
+  const add=(r,t)=>{const m=el("div",t,{className:"msg "+(r==="assistant"?"yuli":"me")});box.append(m);box.scrollTop=box.scrollHeight;return m};
+  add("assistant",S.lesson?`Let's talk about "${S.lesson.title}". Tell me something about it using your own words. 😊`:"Hi! How was your day? Are you working on any code lately?");
+  S.chat.forEach(m=>add(m.role,m.content));
+  const input=el("textarea",null,{id:"say",placeholder:"Escribe en inglés…",value:draft,oninput:e=>draft=e.target.value});
+  input.setAttribute("aria-label","Tu mensaje en inglés");
+  const send=btn("Enviar",async()=>{
+    const text=input.value.trim();if(!text||busy)return;if(!sample)return note(NOAI);
+    if(dict&&dict.active())dict.stop();
+    busy=true;send.disabled=true;note("");add("user",text);const out=add("assistant","Thinking…");
+    const rules=`You are Yuli, a friendly English conversation partner. The student speaks Spanish, studies programming (Java, beginner) and is CEFR ${S.level}. ${S.lesson?"Practise today's lesson: "+S.lesson.title+".":"Chat about daily life and programming."} Reply in English at their level, 2-4 short sentences, and end with one question. If their last message has mistakes, first add one line "✏️ Corrección:" with the corrected sentence and a very short explanation in Spanish. If they ask for help in Spanish, help briefly. Plain text, no markdown.`;
+    try{
+      const history=[...S.chat.slice(-20),{role:"user",content:text}];
+      const r=await sample([{role:"user",content:rules},...history],{cache:false,onText:({text})=>{out.textContent=text;box.scrollTop=box.scrollHeight}});
+      out.textContent=r.text;S.chat.push({role:"user",content:text},{role:"assistant",content:r.text});S.chat=S.chat.slice(-40);draft="";input.value="";save();
+    }catch(e){out.remove();note(why(e))}
+    busy=false;send.disabled=false;if(tab==="charla"&&!box.isConnected)charla();
+  if(voice){if(S.chat.at(-1)?.role==="assistant"&&!input.value&&tab==="charla")say(speakable(S.chat.at(-1).content),listen);else stopVoice()}
+  },"main");
+  send.id="send";
+  send.disabled=busy;
+  const tools=[send,btn("Escuchar a Yuli",()=>{const m=box.querySelectorAll(".yuli");say(m[m.length-1].textContent.split("\n").filter(l=>!l.includes("Corrección")).join(" "))})];
+  if(dict)tools.push(btn("🎤 Hablar / parar",()=>{if(dict.active())return void dict.stop();dict.start({language:"en-US"}).then(()=>note("Te escucho. Habla en inglés.")).catch(()=>note("No pude usar el micrófono. Puedes escribir."))}));
+  if(dict&&window.speechSynthesis)tools.unshift(btn(voice?"⏹ Terminar modo voz":"🎙 Modo voz",()=>{
+    if(voice){stopVoice();note("");return charla()}
+    if(!sample)return note(NOAI);
+    voice=true;draft="";charla();note("Yuli está hablando…");
+    const m=document.querySelectorAll(".msg.yuli");say(speakable(m[m.length-1].textContent),listen)},"main"));
+  show(el("h2","Conversemos"),box,input,row(...tools))}
+function mic(){
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return null;
+  let rec=null;
+  return {active:()=>!!rec,stop:()=>rec&&rec.stop(),
+    start:({language,onEnd})=>new Promise((ok,fail)=>{rec=new R();rec.lang=language;rec.interimResults=false;rec.continuous=false;
+      rec.onstart=()=>ok();
+      rec.onresult=e=>{for(let k=e.resultIndex;k<e.results.length;k++)draft=(draft+" "+e.results[k][0].transcript).trim();const i=$("say");if(i)i.value=draft};
+      rec.onerror=ev=>{if(ev.error==="no-speech")return;note("No pude usar el micrófono. Puedes escribir.");fail()};
+      let failed=false;
+      rec.addEventListener("error",ev=>{if(ev.error!=="no-speech")failed=true});
+      rec.onend=()=>{rec=null;if(!failed)onEnd?.()};
+      rec.start()})}}
+function boot(){
+  try{const s=JSON.parse(localStorage.getItem("yuli"));if(s)S={...S,...s}}catch(e){}
+  if(getKey())sample=ai;
+  dict=mic();
+  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+  go("inicio")}
+boot();
+</script>
+</body>
+</html>
